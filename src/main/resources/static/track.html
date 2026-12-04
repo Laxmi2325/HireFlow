@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Application | HireFlow</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #17243d;
+        }
+
+        header {
+            background: #09152e;
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #56b9ff;
+        }
+
+        header a {
+            color: #d9e6f8;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 65px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px #142b4d12;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #69768c;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 18px 0 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce2ec;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #168fe0;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 18px;
+            font-weight: 600;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            background: #f5f8fd;
+            border-radius: 10px;
+        }
+
+        #result p {
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #e1efff;
+            color: #1266ad;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #8490a3;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Hire<span>Flow.</span></div>
+    <a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Track Your Application</h1>
+
+        <p class="subtitle">
+            Enter your reference number and registered email.
+        </p>
+
+        <form id="trackForm">
+
+            <label>Application Reference Number</label>
+            <input type="text" id="reference" required
+                   placeholder="Example: HF-2026-A7B92C">
+
+            <label>Registered Email Address</label>
+            <input type="email" id="email" required
+                   placeholder="Enter your registered email">
+
+            <button type="submit" id="trackButton">
+                Track Application
+            </button>
+
+        </form>
+
+        <p id="message"></p>
+
+        <div id="result">
+
+            <h3>Application Details</h3>
+
+            <p><strong>Name:</strong> <span id="candidateName"></span></p>
+
+            <p><strong>Reference:</strong> <span id="candidateReference"></span></p>
+
+            <p><strong>Job:</strong> <span id="candidateJob"></span></p>
+
+            <p><strong>Applied On:</strong> <span id="appliedDate"></span></p>
+
+            <p><strong>Current Status:</strong>
+                <span class="status" id="candidateStatus"></span>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 HireFlow | Smart Recruitment Platform
+</footer>
+
+<script>
+
+    document.getElementById("trackForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const reference =
+                document.getElementById("reference").value.trim();
+
+            const email =
+                document.getElementById("email").value.trim();
+
+            const button = document.getElementById("trackButton");
+
+            const message = document.getElementById("message");
+
+            const result = document.getElementById("result");
+
+            button.disabled = true;
+            button.textContent = "Searching...";
+            message.textContent = "";
+            result.style.display = "none";
+
+            try {
+
+                const response = await fetch(
+                    "/api/candidates/track?reference="
+                    + encodeURIComponent(reference)
+                    + "&email="
+                    + encodeURIComponent(email)
+                );
+
+                if (!response.ok) {
+                    throw new Error("Application not found");
+                }
+
+                const data = await response.json();
+
+                document.getElementById("candidateName").textContent =
+                    data.name || "";
+
+                document.getElementById("candidateReference").textContent =
+                    data.applicationReference || "";
+
+                document.getElementById("candidateJob").textContent =
+                    data.jobTitle || "Not available";
+
+                document.getElementById("appliedDate").textContent =
+                    data.appliedAt
+                    ? new Date(data.appliedAt).toLocaleString()
+                    : "Not available";
+
+                document.getElementById("candidateStatus").textContent =
+                    data.status || "APPLIED";
+
+                result.style.display = "block";
+
+                message.style.color = "green";
+                message.textContent = "Application found successfully!";
+
+            } catch (error) {
+
+                message.style.color = "red";
+                message.textContent =
+                    "Application not found. Please check your reference number and email.";
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Track Application";
+
+            }
+
+        });
+
+</script>
+
+</body>
+</html>

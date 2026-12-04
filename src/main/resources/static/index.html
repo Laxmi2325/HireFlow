@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireFlow | Smart Recruitment</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: #080f25;
+    color: white;
+    overflow-x: hidden;
+}
+
+header {
+    width: 100%;
+    padding: 25px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: white;
+}
+
+.logo span {
+    color: #56b9ff;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #d5deef;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #56b9ff;
+}
+
+nav .hr-link {
+    padding: 11px 20px;
+    border: 1px solid #56b9ff;
+    border-radius: 25px;
+    color: #56b9ff;
+}
+
+.hero {
+    min-height: 85vh;
+    padding: 50px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    position: relative;
+}
+
+.hero-content {
+    width: 48%;
+    position: relative;
+    z-index: 3;
+}
+
+.tag {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid #294b78;
+    border-radius: 25px;
+    color: #7bc9ff;
+    background: #112544;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: clamp(42px, 5vw, 68px);
+    line-height: 1.12;
+    margin-bottom: 23px;
+}
+
+.hero h1 span {
+    color: #56b9ff;
+}
+
+.hero-content p {
+    color: #aab8d0;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 520px;
+    margin-bottom: 32px;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.btn {
+    display: inline-block;
+    text-decoration: none;
+    padding: 14px 24px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.btn-primary {
+    color: #071326;
+    background: #56b9ff;
+    box-shadow: 0 5px 25px #168de755;
+}
+
+.btn-primary:hover {
+    background: #8bd2ff;
+    transform: translateY(-3px);
+}
+
+.btn-secondary {
+    color: white;
+    border: 1px solid #526987;
+}
+
+.btn-secondary:hover {
+    border-color: #56b9ff;
+    color: #56b9ff;
+    transform: translateY(-3px);
+}
+
+/* ANIMATED CANDIDATE ORBIT */
+
+.orbit-area {
+    width: 50%;
+    height: 540px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.glow {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: #1679d7;
+    filter: blur(110px);
+    opacity: 0.35;
+}
+
+.orbit {
+    position: absolute;
+    border: 1px dashed #47729f80;
+    border-radius: 50%;
+    animation: rotate 22s linear infinite;
+}
+
+.orbit-one {
+    width: 230px;
+    height: 230px;
+}
+
+.orbit-two {
+    width: 370px;
+    height: 370px;
+    animation-duration: 30s;
+    animation-direction: reverse;
+}
+
+.orbit-three {
+    width: 510px;
+    height: 510px;
+    animation-duration: 40s;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.avatar {
+    position: absolute;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid #e4f5ff;
+    box-shadow: 0 0 25px #48aaff80;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: counterRotate 22s linear infinite;
+}
+
+.orbit-two .avatar {
+    width: 76px;
+    height: 76px;
+    animation-duration: 30s;
+    animation-direction: reverse;
+}
+
+.orbit-three .avatar {
+    width: 82px;
+    height: 82px;
+    animation-duration: 40s;
+}
+
+@keyframes counterRotate {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Position each portrait on its orbit */
+
+.orbit-one .avatar {
+    top: -33px;
+    left: 50%;
+}
+
+.orbit-two .avatar {
+    top: 50%;
+    left: -38px;
+}
+
+.orbit-three .avatar {
+    top: 50%;
+    left: calc(100% - 40px);
+}
+
+.center-logo {
+    width: 145px;
+    height: 145px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #163f70, #09172e);
+    border: 1px solid #58baff;
+    box-shadow: 0 0 55px #238ce777;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    text-align: center;
+}
+
+.center-logo strong {
+    font-size: 25px;
+    color: #65c4ff;
+}
+
+.center-logo small {
+    color: #c5d7eb;
+    margin-top: 5px;
+    font-size: 11px;
+}
+
+.floating-label {
+    position: absolute;
+    background: #142a49;
+    border: 1px solid #34577d;
+    color: #d8edff;
+    border-radius: 25px;
+    padding: 10px 16px;
+    font-size: 12px;
+    box-shadow: 0 8px 25px #0005;
+    animation: float 4s ease-in-out infinite;
+}
+
+.label-one {
+    top: 55px;
+    right: 0;
+}
+
+.label-two {
+    bottom: 65px;
+    left: 5px;
+    animation-delay: 1s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-13px); }
+}
+
+footer {
+    text-align: center;
+    color: #7185a3;
+    padding: 20px;
+    font-size: 13px;
+}
+
+@media(max-width: 900px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding-top: 55px;
+    }
+
+    .hero-content {
+        width: 100%;
+    }
+
+    .hero-content p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .buttons {
+        justify-content: center;
+    }
+
+    .orbit-area {
+        width: 100%;
+        max-width: 540px;
+    }
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 20px 5%;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .hero {
+        padding: 35px 5%;
+    }
+
+    .orbit-area {
+        height: 390px;
+        transform: scale(0.72);
+        margin-top: -25px;
+        margin-bottom: -35px;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">Hire<span>Flow.</span></div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="opportunities.html">Find Jobs</a>
+        <a href="track.html">Track Application</a>
+        <a href="hr-login.html" class="hr-link">HR Portal</a>
+    </nav>
+
+</header>
+
+<main class="hero">
+
+    <section class="hero-content">
+
+        <div class="tag">✦ Smart Recruitment Platform</div>
+
+        <h1>
+            Find Talent.<br>
+            Build Your <span>Future.</span>
+        </h1>
+
+        <p>
+            Welcome to HireFlow, a smarter way to connect talented
+            candidates with the right opportunities. Explore jobs,
+            apply with confidence, and follow your recruitment journey.
+        </p>
+
+        <div class="buttons">
+
+            <a href="opportunities.html" class="btn btn-primary">
+                Explore Opportunities →
+            </a>
+
+            <a href="track.html" class="btn btn-secondary">
+                Track Application
+            </a>
+
+        </div>
+
+    </section>
+
+    <section class="orbit-area">
+
+        <div class="glow"></div>
+
+        <div class="orbit orbit-one">
+            <div class="avatar">
+                <img src="https://randomuser.me/api/portraits/women/44.jpg"
+                     alt="Candidate portrait">
+            </div>
+        </div>
+
+        <div class="orbit orbit-two">
+            <div class="avatar">
+                <img src="https://randomuser.me/api/portraits/men/32.jpg"
+                     alt="Candidate portrait">
+            </div>
+        </div>
+
+        <div class="orbit orbit-three">
+            <div class="avatar">
+                <img src="https://randomuser.me/api/portraits/women/68.jpg"
+                     alt="Candidate portrait">
+            </div>
+        </div>
+
+        <div class="center-logo">
+            <strong>HF</strong>
+            <small>HIRE FLOW</small>
+        </div>
+
+        <div class="floating-label label-one">
+            ✦ Discover Opportunities
+        </div>
+
+        <div class="floating-label label-two">
+            ✓ Your Career Journey
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 HireFlow. Smart Recruitment & Candidate Evaluation Management.
+</footer>
+
+</body>
+</html>

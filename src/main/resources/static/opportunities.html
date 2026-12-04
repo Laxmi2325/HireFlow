@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Available Opportunities | HireFlow</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: #f4f7fc;
+    color: #20304a;
+}
+
+header {
+    background: #080f25;
+    padding: 22px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.logo span {
+    color: #56b9ff;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    color: #d5deef;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #56b9ff;
+}
+
+.hero {
+    background: linear-gradient(120deg, #0b1935, #174b7b);
+    color: white;
+    padding: 65px 8%;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.hero h1 span {
+    color: #56b9ff;
+}
+
+.hero p {
+    color: #c5d5e9;
+    font-size: 16px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 45px 25px;
+}
+
+.section-title {
+    margin-bottom: 10px;
+    font-size: 25px;
+}
+
+.section-subtitle {
+    color: #78869a;
+    margin-bottom: 30px;
+    font-size: 14px;
+}
+
+.job-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.job-card {
+    background: white;
+    padding: 25px;
+    border-radius: 13px;
+    border: 1px solid #e5eaf2;
+    box-shadow: 0 5px 20px rgba(20, 45, 80, 0.05);
+    transition: 0.3s;
+}
+
+.job-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(20, 45, 80, 0.10);
+}
+
+.job-icon {
+    width: 48px;
+    height: 48px;
+    background: #e8f4ff;
+    color: #1679c5;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+.job-card h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: #203b60;
+}
+
+.department {
+    color: #1679c5;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.job-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.detail {
+    background: #f1f5fa;
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.description {
+    color: #778398;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+    min-height: 48px;
+    overflow-wrap: anywhere;
+}
+
+.apply-btn {
+    display: block;
+    text-align: center;
+    background: #1679c5;
+    color: white;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.apply-btn:hover {
+    background: #0b5e9d;
+}
+
+.message {
+    background: white;
+    padding: 40px;
+    text-align: center;
+    border-radius: 12px;
+    color: #78869a;
+    grid-column: 1 / -1;
+}
+
+footer {
+    background: #080f25;
+    color: #8fa2bd;
+    text-align: center;
+    padding: 22px;
+    font-size: 13px;
+}
+
+@media(max-width: 900px) {
+    .job-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    nav {
+        gap: 15px;
+    }
+
+    .hero h1 {
+        font-size: 29px;
+    }
+
+    .job-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">Hire<span>Flow.</span></div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="opportunities.html">Find Jobs</a>
+        <a href="track.html">Track Application</a>
+    </nav>
+
+</header>
+
+<section class="hero">
+
+    <h1>Explore Career <span>Opportunities</span></h1>
+
+    <p>
+        Discover exciting job openings and find the right opportunity
+        to build your future with HireFlow.
+    </p>
+
+</section>
+
+<div class="container">
+
+    <h2 class="section-title">Available Job Openings</h2>
+
+    <p class="section-subtitle">
+        Explore our active positions and apply for the role that matches your skills.
+    </p>
+
+    <div class="job-grid" id="jobList">
+
+        <div class="message">Loading available jobs...</div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 HireFlow. Smart Recruitment & Candidate Evaluation Management.
+</footer>
+
+<script>
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[char]));
+}
+
+function getJobIcon(title) {
+
+    const name = String(title || '').toLowerCase();
+
+    if (name.includes('java')) return '☕';
+    if (name.includes('python')) return '🐍';
+    if (name.includes('web')) return '🌐';
+    if (name.includes('software')) return '💻';
+    if (name.includes('frontend')) return '🎨';
+    if (name.includes('backend')) return '⚙️';
+
+    return '💼';
+}
+
+async function loadJobs() {
+
+    const jobList = document.getElementById('jobList');
+
+    try {
+
+        const response = await fetch('/api/jobs');
+
+        if (!response.ok) {
+            throw new Error('Unable to fetch jobs');
+        }
+
+        const jobs = await response.json();
+
+        const activeJobs = jobs.filter(job =>
+            String(job.status || '').toUpperCase() === 'ACTIVE'
+        );
+
+        if (activeJobs.length === 0) {
+
+            jobList.innerHTML = `
+                <div class="message">
+                    <h3>No Current Openings</h3>
+                    <p style="margin-top:10px">
+                        There are no active job opportunities right now.
+                        Please check again later.
+                    </p>
+                </div>
+            `;
+
+            return;
+        }
+
+        jobList.innerHTML = activeJobs.map(job => `
+
+            <div class="job-card">
+
+                <div class="job-icon">
+                    ${getJobIcon(job.title)}
+                </div>
+
+                <h3>${escapeHTML(job.title)}</h3>
+
+                <div class="department">
+                    ${escapeHTML(job.department || 'General')}
+                </div>
+
+                <div class="job-details">
+
+                    <span class="detail">
+                        📍 ${escapeHTML(job.location || 'Not specified')}
+                    </span>
+
+                    <span class="detail">
+                        👥 ${escapeHTML(job.openings ?? 'Not specified')} Openings
+                    </span>
+
+                </div>
+
+                <p class="description">
+                    ${escapeHTML(job.description || 'Explore this opportunity and apply now.')}
+                </p>
+
+                <a class="apply-btn"
+                   href="apply.html?jobId=${encodeURIComponent(job.id)}">
+                    Apply Now →
+                </a>
+
+            </div>
+
+        `).join('');
+
+    } catch (error) {
+
+        console.error(error);
+
+        jobList.innerHTML = `
+            <div class="message">
+                Unable to load job opportunities.
+                Please refresh the page.
+            </div>
+        `;
+    }
+}
+
+loadJobs();
+
+</script>
+
+</body>
+</html>

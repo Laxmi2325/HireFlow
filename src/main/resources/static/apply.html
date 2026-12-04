@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Jobs | HireFlow</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #17243d;
+        }
+
+        header {
+            background: #09152e;
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #56b9ff;
+        }
+
+        header a {
+            color: #d9e6f8;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #69768c;
+        }
+
+        .form-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px #142b4d12;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce2ec;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2699ec;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        select:disabled {
+            background: #f1f5fa;
+            color: #334155;
+            opacity: 1;
+            cursor: not-allowed;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #8490a3;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #168fe0;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0875bd;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 18px;
+            text-align: center;
+            font-weight: 600;
+            line-height: 1.7;
+        }
+
+        .reference-box {
+            display: none;
+            margin-top: 18px;
+            padding: 20px;
+            background: #eaf7ef;
+            border: 1px solid #a5dfb8;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .reference-box h3 {
+            color: #167a3e;
+            margin-bottom: 8px;
+        }
+
+        .reference-number {
+            font-size: 22px;
+            font-weight: bold;
+            color: #0875bd;
+            letter-spacing: 1px;
+            margin: 10px 0;
+        }
+
+        .reference-box p {
+            color: #526579;
+            font-size: 13px;
+        }
+
+        .track-link {
+            display: inline-block;
+            margin-top: 14px;
+            color: #0875bd;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #8490a3;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Hire<span>Flow.</span></div>
+        <a href="opportunities.html">← Back to Opportunities</a>
+    </header>
+
+    <div class="container">
+
+        <div class="heading">
+            <h1>Start Your Career Journey</h1>
+            <p>Fill in your details and apply for an opportunity.</p>
+        </div>
+
+        <div class="form-card">
+
+            <form id="applicationForm">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Full Name</label>
+                        <input type="text" id="name" required
+                            placeholder="Enter your full name">
+                    </div>
+
+                    <div class="field">
+                        <label>Email Address</label>
+                        <input type="email" id="email" required
+                            placeholder="Enter your email">
+                    </div>
+
+                    <div class="field">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" required
+                            placeholder="Enter your phone number">
+                    </div>
+
+                    <div class="field">
+                        <label>Qualification</label>
+                        <input type="text" id="qualification" required
+                            placeholder="Example: B.E, B.Tech">
+                    </div>
+
+                    <div class="field full">
+                        <label>Skills</label>
+                        <textarea id="skills" required
+                            placeholder="Example: Java, SQL, HTML, CSS"></textarea>
+                    </div>
+
+                    <div class="field full">
+                        <label>Selected Job</label>
+                        <select id="job" required>
+                            <option value="">Loading available jobs...</option>
+                        </select>
+                        <span class="hint">
+                            This is the job you selected from the opportunities page.
+                        </span>
+                    </div>
+
+                    <div class="field full">
+                        <label>Upload Resume (PDF only)</label>
+                        <input type="file" id="resume"
+                            accept=".pdf,application/pdf" required>
+                        <span class="hint">Maximum file size: 5 MB</span>
+                    </div>
+
+                </div>
+
+                <button type="submit" id="submitButton">
+                    Submit Application
+                </button>
+
+                <p id="message"></p>
+
+                <div class="reference-box" id="referenceBox">
+                    <h3>Application Submitted Successfully!</h3>
+                    <p>Your Application Reference Number:</p>
+
+                    <div class="reference-number" id="referenceNumber"></div>
+
+                    <p>Please save this number to track your application.</p>
+
+                    <a href="track.html" class="track-link">
+                        Track Your Application →
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <footer>
+        © 2026 HireFlow | Smart Recruitment Platform
+    </footer>
+
+    <script>
+
+        const jobSelect = document.getElementById("job");
+
+        const message = document.getElementById("message");
+
+        // Get selected job ID from URL
+        const params = new URLSearchParams(window.location.search);
+        const selectedJobId = params.get("jobId");
+
+        // Load active jobs and select the chosen job
+        async function loadAvailableJobs() {
+
+            try {
+
+                const response = await fetch("/api/jobs");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load jobs");
+                }
+
+                const jobs = await response.json();
+
+                const activeJobs = jobs.filter(job =>
+                    String(job.status || "").toUpperCase() === "ACTIVE"
+                );
+
+                jobSelect.innerHTML =
+                    '<option value="">Select a job</option>';
+
+                activeJobs.forEach(job => {
+
+                    const option = document.createElement("option");
+
+                    option.value = job.id;
+
+                    option.textContent =
+                        job.title + " - " + job.department;
+
+                    jobSelect.appendChild(option);
+
+                });
+
+                if (activeJobs.length === 0) {
+
+                    jobSelect.innerHTML =
+                        '<option value="">No active jobs available</option>';
+
+                    jobSelect.disabled = true;
+                    document.getElementById("submitButton").disabled = true;
+
+                    message.style.color = "red";
+                    message.textContent = "No active job openings are available.";
+
+                    return;
+                }
+
+                if (selectedJobId) {
+
+                    const matchingJob = activeJobs.find(job =>
+                        String(job.id) === String(selectedJobId)
+                    );
+
+                    if (matchingJob) {
+
+                        jobSelect.value = String(matchingJob.id);
+
+                        // Prevent changing the selected job
+                        jobSelect.disabled = true;
+
+                    } else {
+
+                        message.style.color = "red";
+                        message.textContent =
+                            "The selected job is no longer active. Please choose another opportunity.";
+
+                    }
+
+                }
+
+            } catch (error) {
+
+                jobSelect.innerHTML =
+                    '<option value="">Unable to load jobs</option>';
+
+                document.getElementById("submitButton").disabled = true;
+
+                message.style.color = "red";
+                message.textContent =
+                    "Could not load jobs. Please refresh the page.";
+
+                console.error(error);
+
+            }
+
+        }
+
+
+        // Submit application with PDF resume
+        document.getElementById("applicationForm")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const button = document.getElementById("submitButton");
+
+                const referenceBox =
+                    document.getElementById("referenceBox");
+
+                const resumeInput =
+                    document.getElementById("resume");
+
+                const resume = resumeInput.files[0];
+
+                const jobId = jobSelect.value;
+
+                if (!jobId) {
+                    message.style.color = "red";
+                    message.textContent = "Please select a valid active job.";
+                    return;
+                }
+
+                if (!resume) {
+                    message.style.color = "red";
+                    message.textContent = "Please select your resume.";
+                    return;
+                }
+
+                if (!resume.name.toLowerCase().endsWith(".pdf")) {
+                    message.style.color = "red";
+                    message.textContent = "Only PDF files are allowed.";
+                    return;
+                }
+
+                if (resume.size > 5 * 1024 * 1024) {
+                    message.style.color = "red";
+                    message.textContent =
+                        "Resume size must be less than 5 MB.";
+                    return;
+                }
+
+                const candidate = {
+
+                    name: document.getElementById("name").value.trim(),
+
+                    email: document.getElementById("email").value.trim(),
+
+                    phone: document.getElementById("phone").value.trim(),
+
+                    qualification:
+                        document.getElementById("qualification").value.trim(),
+
+                    skills: document.getElementById("skills").value.trim(),
+
+                    status: "APPLIED",
+
+                    job: {
+                        id: Number(jobId)
+                    }
+
+                };
+
+                const formData = new FormData();
+
+                formData.append(
+                    "candidate",
+                    new Blob(
+                        [JSON.stringify(candidate)],
+                        { type: "application/json" }
+                    )
+                );
+
+                formData.append("resume", resume);
+
+                button.disabled = true;
+                button.textContent = "Uploading Resume...";
+
+                message.textContent = "";
+                referenceBox.style.display = "none";
+
+                try {
+
+                    const response = await fetch("/api/candidates/apply", {
+
+                        method: "POST",
+
+                        body: formData
+
+                    });
+
+                    if (!response.ok) {
+
+                        const errorText = await response.text();
+
+                        throw new Error(errorText);
+
+                    }
+
+                    const data = await response.json();
+
+                    message.style.color = "green";
+                    message.textContent =
+                        "Your application and resume were submitted successfully!";
+
+                    document.getElementById("referenceNumber")
+                        .textContent = data.applicationReference;
+
+                    referenceBox.style.display = "block";
+
+                    // Reset form fields but preserve selected job
+                    document.getElementById("applicationForm").reset();
+
+                    jobSelect.value = String(jobId);
+
+                } catch (error) {
+
+                    message.style.color = "red";
+
+                    message.textContent =
+                        "Unable to submit application. Please check your details and try again.";
+
+                    console.error(error);
+
+                } finally {
+
+                    button.disabled = false;
+                    button.textContent = "Submit Application";
+
+                }
+
+            });
+
+
+        loadAvailableJobs();
+
+    </script>
+
+</body>
+
+</html>

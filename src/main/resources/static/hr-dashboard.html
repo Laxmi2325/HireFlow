@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireFlow | HR Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fa;
+    color: #25334a;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: #172337;
+    color: white;
+    padding: 25px 16px;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    padding: 5px 12px 35px;
+    color: #ff9b55;
+}
+
+.menu-label {
+    font-size: 11px;
+    color: #91a0b5;
+    margin: 15px 12px;
+}
+
+.nav-item {
+    display: block;
+    width: 100%;
+    padding: 14px 13px;
+    margin: 5px 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #d5ddeb;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #29415f;
+    color: white;
+}
+
+.nav-item span {
+    margin-right: 10px;
+}
+
+.logout {
+    margin-top: 35px;
+    color: #ffb0a5;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    height: 75px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    border-bottom: 1px solid #e8ebf0;
+}
+
+.topbar h2 {
+    font-size: 19px;
+}
+
+.admin {
+    font-size: 14px;
+    color: #617087;
+}
+
+.content {
+    padding: 30px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.heading {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.subheading {
+    color: #7c8798;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.stat {
+    background: white;
+    border-radius: 12px;
+    padding: 23px;
+    box-shadow: 0 3px 15px #1c2e4a0b;
+}
+
+.stat p {
+    font-size: 13px;
+    color: #7c8798;
+}
+
+.stat h2 {
+    font-size: 29px;
+    margin-top: 13px;
+    color: #203b60;
+}
+
+.panel {
+    background: white;
+    border-radius: 12px;
+    padding: 23px;
+    margin-top: 24px;
+    box-shadow: 0 3px 15px #1c2e4a0b;
+}
+
+.panel h3 {
+    margin-bottom: 17px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 14px 10px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+th {
+    color: #778398;
+    background: #f9fafc;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #8792a3;
+}
+
+button.primary {
+    background: #e87936;
+    color: white;
+    border: 0;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.round-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.round-card {
+    background: white;
+    border: 1px solid #e8edf3;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.round-card p {
+    color: #78869a;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+@media(max-width:850px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .content {
+        padding: 18px;
+    }
+}
+
+@media(max-width:550px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .stats,
+    .round-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .content {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">HireFlow.</div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <button class="nav-item active" onclick="showPage('dashboard',this)">
+            <span>▦</span> Dashboard
+        </button>
+
+        <button class="nav-item" onclick="showPage('jobs',this)">
+            <span>▣</span> Job Management
+        </button>
+
+        <button class="nav-item" onclick="showPage('candidates',this)">
+            <span>♙</span> Candidate Management
+        </button>
+
+        <button class="nav-item" onclick="showPage('rounds',this)">
+            <span>◎</span> Evaluation Process
+        </button>
+
+        <button class="nav-item"
+            onclick="window.location.href='/reports-analytics.html'">
+            <span>▤</span> Reports & Analytics
+        </button>
+
+        <button class="nav-item logout" onclick="logout()">
+            <span>↪</span> Logout
+        </button>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h2 id="pageTitle">Dashboard</h2>
+            <div class="admin">HR Administrator</div>
+        </header>
+
+        <div class="content">
+
+            <!-- DASHBOARD -->
+
+            <section id="dashboard" class="page active">
+
+                <h1 class="heading">Dashboard Overview</h1>
+
+                <p class="subheading">
+                    Monitor your recruitment activities.
+                </p>
+
+                <div class="stats">
+
+                    <div class="stat">
+                        <p>Total Candidates</p>
+                        <h2 id="totalCandidates">0</h2>
+                    </div>
+
+                    <div class="stat">
+                        <p>Total Jobs</p>
+                        <h2 id="totalJobs">0</h2>
+                    </div>
+
+                    <div class="stat">
+                        <p>Shortlisted</p>
+                        <h2 id="shortlisted">0</h2>
+                    </div>
+
+                    <div class="stat">
+                        <p>Finally Selected</p>
+                        <h2 id="selected">0</h2>
+                    </div>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>Recent Applications</h3>
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentCandidates">
+
+                            <tr>
+                                <td colspan="3" class="empty">
+                                    Loading applications...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- JOB MANAGEMENT -->
+
+            <section id="jobs" class="page">
+
+                <h1 class="heading">Job Management</h1>
+
+                <p class="subheading">
+                    Create and manage recruitment openings.
+                </p>
+
+                <div class="panel">
+
+                    <button class="primary"
+                        onclick="location.href='job-management.html'">
+                        Manage Jobs
+                    </button>
+
+                    <p style="margin-top:18px;color:#778398;font-size:14px">
+                        Create, edit, publish and close job openings.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- CANDIDATE MANAGEMENT -->
+
+            <section id="candidates" class="page">
+
+                <h1 class="heading">Candidate Management</h1>
+
+                <p class="subheading">
+                    Review applications submitted by candidates.
+                </p>
+
+                <div class="panel">
+
+                    <button class="primary"
+                        onclick="location.href='candidate-management.html'">
+                        View Candidates
+                    </button>
+
+                    <p style="margin-top:18px;color:#778398;font-size:14px">
+                        View candidate profiles, application details and resumes.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- EVALUATION PROCESS -->
+
+            <section id="rounds" class="page">
+
+                <h1 class="heading">Evaluation Process</h1>
+
+                <p class="subheading">
+                    Manage the eight recruitment rounds.
+                </p>
+
+                <div class="round-grid">
+
+                    <div class="round-card">
+                        <b>Round 1 – 60-Second Surprise Challenge</b>
+                        <p>Phase 1 · Pre-boarding</p>
+                    </div>
+
+                    <div class="round-card">
+                        <b>Round 2 – Debugging Challenge</b>
+                        <p>Phase 1 · Pre-boarding</p>
+                    </div>
+
+                    <div class="round-card">
+                        <b>Round 3 – Real-World Scenario Challenge</b>
+                        <p>Phase 1 · Pre-boarding</p>
+                    </div>
+
+                    <div class="round-card">
+                        <b>Round 4 – AI Prompting Skills Challenge</b>
+                        <p>Phase 1 · Pre-boarding</p>
+                    </div>
+
+                    <div class="round-card">
+                        <b>Round 5 – 24-Hour Learning Challenge</b>
+                        <p>Phase 2 · Post-selection</p>
+                    </div>
+
+                    <div class="round-card">
+                        <b>Round 6 – Team Collaboration Challenge</b>
+                        <p>Phase 2 · Post-selection</p>
+                    </div>
+
+                    <div class="round-card">
+                        <b>Round 7 – Code Quality Challenge</b>
+                        <p>Phase 2 · Post-selection</p>
+                    </div>
+
+                    <div class="round-card">
+                        <b>Round 8 – Technical Face-to-Face Interview</b>
+                        <p>Phase 2 · Post-selection</p>
+                    </div>
+
+                </div>
+
+                <div class="panel">
+
+                    <button class="primary"
+                        onclick="location.href='evaluation-management.html'">
+                        Manage Evaluations
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+function showPage(pageId, button) {
+
+    document.querySelectorAll('.page').forEach(p =>
+        p.classList.remove('active')
+    );
+
+    document.getElementById(pageId).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(b =>
+        b.classList.remove('active')
+    );
+
+    button.classList.add('active');
+
+    const titles = {
+        dashboard: 'Dashboard',
+        jobs: 'Job Management',
+        candidates: 'Candidate Management',
+        rounds: 'Evaluation Process'
+    };
+
+    document.getElementById('pageTitle').textContent = titles[pageId];
+}
+
+function logout() {
+    window.location.href = '/logout';
+}
+
+async function loadDashboard() {
+
+    try {
+
+        const response = await fetch('/api/dashboard/stats');
+
+        if (!response.ok) {
+            throw new Error('Unable to load dashboard');
+        }
+
+        const data = await response.json();
+
+        document.getElementById('totalCandidates').textContent =
+            data.totalCandidates ?? 0;
+
+        document.getElementById('totalJobs').textContent =
+            data.totalJobs ?? 0;
+
+        document.getElementById('shortlisted').textContent =
+            data.shortlisted ?? 0;
+
+        document.getElementById('selected').textContent =
+            data.selected ?? 0;
+
+        const candidateResponse = await fetch('/api/candidates');
+
+        if (!candidateResponse.ok) {
+            throw new Error('Unable to load candidates');
+        }
+
+        const candidates = await candidateResponse.json();
+
+        const tbody = document.getElementById('recentCandidates');
+
+        if (candidates.length === 0) {
+
+            tbody.innerHTML =
+                '<tr><td colspan="3" class="empty">No applications received yet.</td></tr>';
+
+            return;
+        }
+
+        tbody.innerHTML = candidates.slice(-5).reverse().map(c => `
+            <tr>
+                <td>${escapeHTML(c.name)}</td>
+                <td>${escapeHTML(c.email)}</td>
+                <td>${escapeHTML(c.status)}</td>
+            </tr>
+        `).join('');
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById('recentCandidates').innerHTML =
+            '<tr><td colspan="3" class="empty">Unable to load data.</td></tr>';
+    }
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[char]));
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>

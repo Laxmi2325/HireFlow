@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Management | HireFlow</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f4f6fa;color:#26364d;padding:30px}
+.container{max-width:1150px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+h1{font-size:25px}
+.subtitle{color:#8290a3;font-size:14px;margin-top:8px}
+button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer}
+.back{background:#203b60;color:white}
+.primary{background:#e87936;color:white}
+.edit{background:#eaf2ff;color:#2863a3}
+.delete{background:#fff0ef;color:#d34c43}
+.form-box,.table-box{background:white;border-radius:12px;padding:25px;margin-bottom:22px}
+.form-box h2,.table-box h2{font-size:18px;margin-bottom:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}
+.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #dce2eb;border-radius:7px;font-size:14px}
+.field textarea{height:100px;resize:vertical}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;margin-top:20px}
+table{width:100%;border-collapse:collapse;min-width:800px}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid #edf0f4;font-size:13px}
+th{background:#f8f9fb;color:#748197}
+.table-wrap{overflow-x:auto}
+.status{padding:6px 10px;border-radius:20px;font-size:11px}
+.active{background:#e5f7ed;color:#21804a}
+.closed{background:#fff0ef;color:#c14d42}
+#message{margin-bottom:15px;font-size:14px}
+.success{color:#21804a}
+.error{color:#d34c43}
+@media(max-width:650px){body{padding:15px}.header{align-items:flex-start;gap:15px;flex-direction:column}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+    <div>
+        <h1>Job Management</h1>
+        <p class="subtitle">Create and manage recruitment openings.</p>
+    </div>
+    <button class="back" onclick="location.href='hr-dashboard.html'">← Dashboard</button>
+</div>
+
+<div class="form-box">
+    <h2 id="formTitle">Add New Job</h2>
+    <p id="message"></p>
+
+    <form id="jobForm">
+        <input type="hidden" id="jobId">
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>Job Title</label>
+                <input type="text" id="title" placeholder="Example: Java Developer" required>
+            </div>
+
+            <div class="field">
+                <label>Department</label>
+                <input type="text" id="department" placeholder="Example: Software Development" required>
+            </div>
+
+            <div class="field">
+                <label>Location</label>
+                <input type="text" id="location" placeholder="Example: Bengaluru" required>
+            </div>
+
+            <div class="field">
+                <label>Number of Openings</label>
+                <input type="number" id="openings" min="1" required>
+            </div>
+
+            <div class="field">
+                <label>Job Status</label>
+                <select id="status">
+                    <option value="ACTIVE">Active / Published</option>
+                    <option value="CLOSED">Closed</option>
+                </select>
+            </div>
+
+            <div class="field full">
+                <label>Job Description</label>
+                <textarea id="description" placeholder="Enter job responsibilities and requirements..." required></textarea>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="primary" id="saveButton">Save Job</button>
+            <button type="button" onclick="resetForm()">Clear</button>
+        </div>
+    </form>
+</div>
+
+<div class="table-box">
+    <h2>Available Job Openings</h2>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Job Title</th>
+                    <th>Department</th>
+                    <th>Location</th>
+                    <th>Openings</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="jobTable">
+                <tr><td colspan="7" style="text-align:center;padding:25px">Loading jobs...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</div>
+
+<script>
+let jobs=[];
+
+function escapeHTML(value){
+    return String(value??'').replace(/[&<>"']/g,char=>({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[char]));
+}
+
+async function loadJobs(){
+    try{
+        const response=await fetch('/api/jobs');
+
+        if(!response.ok) throw new Error('Unable to load jobs');
+
+        jobs=await response.json();
+        displayJobs();
+
+    }catch(error){
+        document.getElementById('jobTable').innerHTML=
+            '<tr><td colspan="7" style="text-align:center;padding:25px">Unable to load jobs.</td></tr>';
+    }
+}
+
+function displayJobs(){
+    const tbody=document.getElementById('jobTable');
+
+    if(jobs.length===0){
+        tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:25px">No jobs available.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML=jobs.map(job=>`
+        <tr>
+            <td>${job.id}</td>
+            <td>${escapeHTML(job.title)}</td>
+            <td>${escapeHTML(job.department)}</td>
+            <td>${escapeHTML(job.location)}</td>
+            <td>${job.openings}</td>
+            <td><span class="status ${job.status==='ACTIVE'?'active':'closed'}">${escapeHTML(job.status)}</span></td>
+            <td>
+                <button class="edit" onclick="editJob(${job.id})">Edit</button>
+                <button class="delete" onclick="deleteJob(${job.id})">Delete</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+document.getElementById('jobForm').addEventListener('submit',async function(event){
+    event.preventDefault();
+
+    const id=document.getElementById('jobId').value;
+
+    const job={
+        title:document.getElementById('title').value.trim(),
+        department:document.getElementById('department').value.trim(),
+        location:document.getElementById('location').value.trim(),
+        openings:Number(document.getElementById('openings').value),
+        description:document.getElementById('description').value.trim(),
+        status:document.getElementById('status').value
+    };
+
+    if(!job.title||!job.department||!job.location||!job.description||job.openings<1){
+        showMessage('Please enter valid job details.','error');
+        return;
+    }
+
+    try{
+        const response=await fetch(id?`/api/jobs/${id}`:'/api/jobs',{
+            method:id?'PUT':'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(job)
+        });
+
+        if(!response.ok) throw new Error('Unable to save job');
+
+        showMessage(id?'Job updated successfully!':'Job added successfully!','success');
+        resetForm();
+        await loadJobs();
+
+    }catch(error){
+        showMessage('Unable to save job. Please check the server.','error');
+    }
+});
+
+function editJob(id){
+    const job=jobs.find(j=>j.id===id);
+    if(!job)return;
+
+    document.getElementById('jobId').value=job.id;
+    document.getElementById('title').value=job.title;
+    document.getElementById('department').value=job.department;
+    document.getElementById('location').value=job.location;
+    document.getElementById('openings').value=job.openings;
+    document.getElementById('description').value=job.description;
+    document.getElementById('status').value=job.status;
+
+    document.getElementById('formTitle').textContent='Edit Job';
+    document.getElementById('saveButton').textContent='Update Job';
+
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function deleteJob(id){
+    if(!confirm('Are you sure you want to delete this job?'))return;
+
+    try{
+        const response=await fetch(`/api/jobs/${id}`,{method:'DELETE'});
+
+        if(!response.ok) throw new Error('Delete failed');
+
+        showMessage('Job deleted successfully!','success');
+        await loadJobs();
+
+    }catch(error){
+        showMessage('Unable to delete job.','error');
+    }
+}
+
+function resetForm(){
+    document.getElementById('jobForm').reset();
+    document.getElementById('jobId').value='';
+    document.getElementById('formTitle').textContent='Add New Job';
+    document.getElementById('saveButton').textContent='Save Job';
+}
+
+function showMessage(message,type){
+    const element=document.getElementById('message');
+    element.textContent=message;
+    element.className=type;
+}
+
+loadJobs();
+</script>
+</body>
+</html>

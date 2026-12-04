@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports & Analytics | HireFlow</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fb;
+    color: #202b45;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #17243d;
+    color: white;
+    position: fixed;
+    padding: 30px 20px;
+}
+
+.sidebar h2 {
+    margin-bottom: 40px;
+    color: #ffffff;
+}
+
+.sidebar a {
+    display: block;
+    color: #d4dced;
+    text-decoration: none;
+    padding: 14px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #293d60;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 35px;
+}
+
+.header {
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #718096;
+}
+
+.chart-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 650px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+.chart-card h2 {
+    margin-bottom: 25px;
+    font-size: 20px;
+}
+
+.chart-container {
+    width: 100%;
+    max-width: 420px;
+    height: 350px;
+    margin: auto;
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        width: 180px;
+    }
+
+    .main {
+        margin-left: 180px;
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>HireFlow</h2>
+
+    <a href="hr-dashboard.html">Dashboard</a>
+    <a href="job-management.html">Job Management</a>
+    <a href="candidate-management.html">Candidate Management</a>
+    <a href="evaluation-management.html">Evaluation Process</a>
+    <a href="reports-analytics.html" class="active">Reports & Analytics</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <h1>Reports & Analytics</h1>
+        <p>Candidate selection overview</p>
+    </div>
+
+    <div class="chart-card">
+        <h2>Candidate Evaluation Results</h2>
+
+        <div class="chart-container">
+            <canvas id="resultChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+async function loadAnalytics() {
+    try {
+        const response = await fetch("/api/dashboard/analytics");
+
+        if (!response.ok) {
+            throw new Error("Unable to load analytics");
+        }
+
+        const data = await response.json();
+
+        const selected = data.selected || 0;
+        const pending = data.pending || 0;
+        const rejected = data.rejected || 0;
+
+        new Chart(document.getElementById("resultChart"), {
+            type: "pie",
+
+            data: {
+                labels: ["Selected", "Pending", "Rejected"],
+
+                datasets: [{
+                    data: [selected, pending, rejected],
+                    backgroundColor: [
+                        "#16a34a",
+                        "#f59e0b",
+                        "#dc2626"
+                    ],
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " + context.raw;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        alert("Unable to load analytics. Please refresh the page.");
+        console.error(error);
+    }
+}
+
+loadAnalytics();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluation Management | HireFlow</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f4f6fa;color:#26364d;padding:28px}
+.container{max-width:1250px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:15px}
+h1{font-size:25px}
+.subtitle{color:#8290a3;font-size:14px;margin-top:8px}
+button{border:0;border-radius:7px;padding:11px 15px;cursor:pointer}
+.primary{background:#e87936;color:white}
+.back{background:#203b60;color:white}
+.panel{background:white;padding:23px;border-radius:12px;margin-bottom:20px}
+.panel h2{font-size:18px;margin-bottom:18px}
+.round-select{width:100%;max-width:500px;padding:13px;border:1px solid #dce2eb;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:20px 0}
+.stat{background:white;padding:20px;border-radius:10px}
+.stat p{font-size:13px;color:#8290a3}
+.stat h2{font-size:27px;margin-top:10px}
+.add-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.add-row select{flex:1;min-width:220px;padding:12px;border:1px solid #dce2eb;border-radius:7px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #edf0f4;font-size:13px}
+th{background:#f8f9fb;color:#748197}
+td input,td select{width:100%;min-width:90px;padding:9px;border:1px solid #dce2eb;border-radius:6px}
+.save{background:#eaf2ff;color:#2863a3}
+.status{font-weight:bold}
+#message{margin-top:15px;font-size:14px}
+.success{color:#21804a}
+.error{color:#d34c43}
+.empty{text-align:center;color:#8793a4;padding:25px}
+.note{font-size:13px;color:#78869a;margin-top:12px;line-height:1.6}
+@media(max-width:650px){body{padding:15px}.header{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+    <div>
+        <h1>Evaluation Management</h1>
+        <p class="subtitle">Manage all eight candidate evaluation rounds.</p>
+    </div>
+    <button class="back" onclick="location.href='hr-dashboard.html'">← Dashboard</button>
+</div>
+
+<div class="panel">
+    <h2>Select Evaluation Round</h2>
+    <select id="roundSelect" class="round-select">
+        <option value="1">Round 1 – 60-Second Surprise Challenge</option>
+        <option value="2">Round 2 – Debugging Challenge</option>
+        <option value="3">Round 3 – Real-World Scenario Challenge</option>
+        <option value="4">Round 4 – AI Prompting Skills Challenge</option>
+        <option value="5">Round 5 – 24-Hour Learning Challenge</option>
+        <option value="6">Round 6 – Team Collaboration Challenge</option>
+        <option value="7">Round 7 – Code Quality Challenge</option>
+        <option value="8">Round 8 – Technical Face-to-Face Interview</option>
+    </select>
+
+    <p class="note">
+        Phase 1: Rounds 1–4 (Pre-boarding). Phase 2: Rounds 5–8 (Post-selection).
+        HR must manually assign selected candidates to the next round.
+    </p>
+</div>
+
+<div class="stats">
+    <div class="stat"><p>Participants</p><h2 id="participants">0</h2></div>
+    <div class="stat"><p>Selected</p><h2 id="selected">0</h2></div>
+    <div class="stat"><p>Rejected</p><h2 id="rejected">0</h2></div>
+    <div class="stat"><p>Pending</p><h2 id="pending">0</h2></div>
+</div>
+
+<div class="panel">
+    <h2>Manually Add Candidate to This Round</h2>
+
+    <div class="add-row">
+        <select id="candidateSelect">
+            <option value="">Select eligible candidate</option>
+        </select>
+        <button class="primary" onclick="addParticipant()">Add Participant</button>
+    </div>
+
+    <p class="note" id="eligibilityNote">
+        Round 1: Candidates with applications can be added manually.
+    </p>
+</div>
+
+<div class="panel">
+    <h2 id="roundHeading">Round 1 Participants</h2>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Email</th>
+                    <th>Score</th>
+                    <th>Maximum</th>
+                    <th>Decision</th>
+                    <th>Remarks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="evaluationTable">
+                <tr><td colspan="7" class="empty">Loading evaluations...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p id="message"></p>
+</div>
+
+</div>
+
+<script>
+const roundNames = [
+    "60-Second Surprise Challenge",
+    "Debugging Challenge",
+    "Real-World Scenario Challenge",
+    "AI Prompting Skills Challenge",
+    "24-Hour Learning Challenge",
+    "Team Collaboration Challenge",
+    "Code Quality Challenge",
+    "Technical Face-to-Face Interview"
+];
+
+let candidates=[];
+let evaluations=[];
+
+function escapeHTML(value){
+    return String(value??'').replace(/[&<>"']/g,char=>({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[char]));
+}
+
+async function loadData(){
+    try{
+        const [candidateResponse,evaluationResponse]=await Promise.all([
+            fetch('/api/candidates'),
+            fetch('/api/evaluations')
+        ]);
+
+        if(!candidateResponse.ok || !evaluationResponse.ok){
+            throw new Error('Unable to load data');
+        }
+
+        candidates=await candidateResponse.json();
+        evaluations=await evaluationResponse.json();
+
+        displayRound();
+
+    }catch(error){
+        document.getElementById('evaluationTable').innerHTML=
+            '<tr><td colspan="7" class="empty">Unable to load data. Please check your HR login and backend.</td></tr>';
+    }
+}
+
+function currentRound(){
+    return Number(document.getElementById('roundSelect').value);
+}
+
+function displayRound(){
+    const round=currentRound();
+    const roundEvaluations=evaluations.filter(e=>e.roundNumber===round);
+
+    document.getElementById('roundHeading').textContent=
+        `Round ${round} – ${roundNames[round-1]} Participants`;
+
+    const selected=roundEvaluations.filter(e=>e.result==='SELECTED').length;
+    const rejected=roundEvaluations.filter(e=>e.result==='REJECTED').length;
+    const pending=roundEvaluations.filter(e=>e.result==='PENDING').length;
+
+    document.getElementById('participants').textContent=roundEvaluations.length;
+    document.getElementById('selected').textContent=selected;
+    document.getElementById('rejected').textContent=rejected;
+    document.getElementById('pending').textContent=pending;
+
+    displayEligibleCandidates(round);
+    displayEvaluations(roundEvaluations);
+}
+
+function displayEligibleCandidates(round){
+    const dropdown=document.getElementById('candidateSelect');
+
+    const alreadyAssigned=evaluations
+        .filter(e=>e.roundNumber===round)
+        .map(e=>e.candidate?.id);
+
+    let eligible=[];
+
+    if(round===1){
+        eligible=candidates;
+        document.getElementById('eligibilityNote').textContent=
+            'Round 1: All applicants can be manually added.';
+    }else{
+        eligible=evaluations
+            .filter(e=>e.roundNumber===round-1 && e.result==='SELECTED')
+            .map(e=>e.candidate)
+            .filter(c=>c);
+        document.getElementById('eligibilityNote').textContent=
+            `Only candidates selected in Round ${round-1} are eligible. HR must manually add them here.`;
+    }
+
+    eligible=eligible.filter(c=>!alreadyAssigned.includes(c.id));
+
+    dropdown.innerHTML='<option value="">Select eligible candidate</option>';
+
+    eligible.forEach(c=>{
+        dropdown.innerHTML+=`
+            <option value="${c.id}">
+                ${escapeHTML(c.name)} – ${escapeHTML(c.applicationReference)}
+            </option>`;
+    });
+
+    if(eligible.length===0){
+        dropdown.innerHTML='<option value="">No eligible candidates available</option>';
+    }
+}
+
+function displayEvaluations(list){
+    const tbody=document.getElementById('evaluationTable');
+
+    if(list.length===0){
+        tbody.innerHTML='<tr><td colspan="7" class="empty">No participants added to this round yet.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML=list.map(e=>{
+        const candidate=e.candidate||{};
+        return `
+        <tr>
+            <td>${escapeHTML(candidate.name)}</td>
+            <td>${escapeHTML(candidate.email)}</td>
+            <td><input type="number" id="score-${e.id}" min="0" max="${e.maxScore??100}" value="${e.score??''}" placeholder="Score"></td>
+            <td>${e.maxScore??100}</td>
+            <td>
+                <select id="result-${e.id}">
+                    <option value="PENDING" ${e.result==='PENDING'?'selected':''}>Pending</option>
+                    <option value="SELECTED" ${e.result==='SELECTED'?'selected':''}>Selected</option>
+                    <option value="REJECTED" ${e.result==='REJECTED'?'selected':''}>Rejected</option>
+                </select>
+            </td>
+            <td><input type="text" id="remarks-${e.id}" value="${escapeHTML(e.remarks)}" placeholder="Remarks"></td>
+            <td><button class="save" onclick="saveEvaluation(${e.id})">Save</button></td>
+        </tr>`;
+    }).join('');
+}
+
+async function addParticipant(){
+    const candidateId=document.getElementById('candidateSelect').value;
+    const round=currentRound();
+
+    if(!candidateId){
+        showMessage('Please select a candidate first.','error');
+        return;
+    }
+
+    const phase=round<=4?'PRE_BOARDING':'POST_SELECTION';
+
+    const evaluation={
+        roundNumber:round,
+        roundName:roundNames[round-1],
+        phase:phase,
+        score:null,
+        maxScore:100,
+        result:'PENDING',
+        remarks:''
+    };
+
+    try{
+        const response=await fetch(`/api/evaluations/candidate/${candidateId}`,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(evaluation)
+        });
+
+        if(!response.ok) throw new Error('Unable to add participant');
+
+        showMessage('Candidate added to this round successfully.','success');
+        await loadData();
+
+    }catch(error){
+        showMessage('Unable to add candidate. Check the backend response.','error');
+    }
+}
+
+async function saveEvaluation(id){
+    const oldEvaluation=evaluations.find(e=>e.id===id);
+    if(!oldEvaluation)return;
+
+    const scoreValue=document.getElementById(`score-${id}`).value;
+    const maxScore=oldEvaluation.maxScore??100;
+    const score=scoreValue===''?null:Number(scoreValue);
+
+    if(score!==null && (score<0 || score>maxScore)){
+        showMessage(`Score must be between 0 and ${maxScore}.`,'error');
+        return;
+    }
+
+    const updated={
+        roundNumber:oldEvaluation.roundNumber,
+        roundName:oldEvaluation.roundName,
+        phase:oldEvaluation.phase,
+        score:score,
+        maxScore:maxScore,
+        result:document.getElementById(`result-${id}`).value,
+        remarks:document.getElementById(`remarks-${id}`).value
+    };
+
+    try{
+        const response=await fetch(`/api/evaluations/${id}`,{
+            method:'PUT',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(updated)
+        });
+
+        if(!response.ok) throw new Error('Unable to save evaluation');
+
+        showMessage('Evaluation saved successfully.','success');
+        await loadData();
+
+    }catch(error){
+        showMessage('Unable to save evaluation. Please check the backend.','error');
+    }
+}
+
+function showMessage(message,type){
+    const element=document.getElementById('message');
+    element.textContent=message;
+    element.className=type;
+}
+
+document.getElementById('roundSelect').addEventListener('change',displayRound);
+
+loadData();
+</script>
+</body>
+</html>
+F

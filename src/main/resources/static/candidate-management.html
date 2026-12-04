@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candidate Management | HireFlow</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f4f6fa;color:#26364d;padding:30px}
+.container{max-width:1200px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:15px}
+h1{font-size:25px}
+.subtitle{color:#8290a3;font-size:14px;margin-top:8px}
+button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer}
+.back{background:#203b60;color:white}
+.search{background:white;padding:18px;border-radius:12px;margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap}
+input{padding:12px;border:1px solid #dce2eb;border-radius:7px;flex:1;min-width:200px}
+select{padding:12px;border:1px solid #dce2eb;border-radius:7px;background:white}
+.table-box{background:white;border-radius:12px;padding:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{text-align:left;padding:15px 12px;border-bottom:1px solid #edf0f4;font-size:13px}
+th{background:#f8f9fb;color:#748197}
+.status{padding:6px 9px;border-radius:20px;background:#eaf2ff;color:#2863a3;font-size:11px}
+.view{background:#eaf2ff;color:#2863a3}
+.empty{text-align:center;color:#8793a4;padding:30px}
+#message{color:#d04c43;padding:15px}
+@media(max-width:600px){body{padding:15px}.header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <div>
+        <h1>Candidate Management</h1>
+        <p class="subtitle">Review and manage submitted job applications.</p>
+    </div>
+    <button class="back" onclick="location.href='hr-dashboard.html'">← Dashboard</button>
+</div>
+
+<div class="search">
+    <input type="text" id="searchInput" placeholder="Search by name, email or reference...">
+    <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option value="APPLIED">Applied</option>
+        <option value="IN_PROGRESS">Under Evaluation</option>
+        <option value="WAITING_LIST">Waiting List</option>
+        <option value="SELECTED">Selected</option>
+        <option value="REJECTED">Rejected</option>
+    </select>
+</div>
+
+<div class="table-box">
+    <table>
+        <thead>
+            <tr>
+                <th>Reference</th>
+                <th>Candidate Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Job Applied</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="candidateTable">
+            <tr><td colspan="7" class="empty">Loading candidates...</td></tr>
+        </tbody>
+    </table>
+    <p id="message"></p>
+</div>
+</div>
+
+<script>
+let allCandidates=[];
+
+async function loadCandidates(){
+    try{
+        const response=await fetch('/api/candidates');
+        if(!response.ok) throw new Error('Unable to load candidate applications');
+
+        allCandidates=await response.json();
+        displayCandidates(allCandidates);
+
+    }catch(error){
+        document.getElementById('candidateTable').innerHTML=
+            '<tr><td colspan="7" class="empty">Unable to load candidates. Please log in again.</td></tr>';
+    }
+}
+
+function escapeHTML(value){
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[char]));
+}
+
+function displayCandidates(candidates){
+    const tbody=document.getElementById('candidateTable');
+
+    if(candidates.length===0){
+        tbody.innerHTML='<tr><td colspan="7" class="empty">No candidates found.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML=candidates.map(c=>`
+        <tr>
+            <td>${escapeHTML(c.applicationReference)}</td>
+            <td>${escapeHTML(c.name)}</td>
+            <td>${escapeHTML(c.email)}</td>
+            <td>${escapeHTML(c.phone)}</td>
+            <td>${escapeHTML(c.job?.title || 'N/A')}</td>
+            <td><span class="status">${escapeHTML(c.status)}</span></td>
+            <td>
+                <button class="view" onclick="viewCandidate(${Number(c.id)})">View</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function viewCandidate(id){
+    const candidate=allCandidates.find(c=>c.id===id);
+    if(!candidate)return;
+
+    const details=[
+        'Candidate: '+candidate.name,
+        'Reference: '+candidate.applicationReference,
+        'Email: '+candidate.email,
+        'Phone: '+candidate.phone,
+        'Qualification: '+candidate.qualification,
+        'Skills: '+candidate.skills,
+        'Job: '+(candidate.job?.title || 'N/A'),
+        'Status: '+candidate.status,
+        'Applied: '+candidate.appliedAt,
+        'Resume: '+(candidate.resumeFileName || 'Not uploaded')
+    ];
+
+    alert(details.join('\n'));
+}
+
+function filterCandidates(){
+    const search=document.getElementById('searchInput').value.toLowerCase();
+    const status=document.getElementById('statusFilter').value;
+
+    const filtered=allCandidates.filter(c=>{
+        const matchesSearch=[
+            c.name,c.email,c.applicationReference
+        ].some(v=>String(v??'').toLowerCase().includes(search));
+
+        return matchesSearch && (!status || c.status===status);
+    });
+
+    displayCandidates(filtered);
+}
+
+document.getElementById('searchInput').addEventListener('input',filterCandidates);
+document.getElementById('statusFilter').addEventListener('change',filterCandidates);
+
+loadCandidates();
+</script>
+</body>
+</html>
